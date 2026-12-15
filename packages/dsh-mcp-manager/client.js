@@ -1165,17 +1165,36 @@ window.__ModuleLoader__.load({
         })
       }
 
+      // 「连接中」是宿主确认窗口（最长 20s）里的过渡态：保存后如果只在那一刻读一次
+      // 状态，卡片会永远停在「连接中」，直到用户手动点刷新。只要有服务器还在
+      // connecting，就每隔 ~0.9s 重拉一次状态，直到收敛成 ok / error。
+      var pollRef = useRef(null)
+      var stopPoll = function () {
+        if (pollRef.current !== null) {
+          clearTimeout(pollRef.current)
+          pollRef.current = null
+        }
+      }
       var load = function () {
+        stopPoll()
         loadServers()
           .then(function (d) {
-            patch({ rev: d.rev || 0, servers: d.servers || [], status: d.status || {}, loading: false, error: '' })
+            var status = d.status || {}
+            patch({ rev: d.rev || 0, servers: d.servers || [], status: status, loading: false, error: '' })
+            var connecting = Object.keys(status).some(function (name) {
+              return status[name] && status[name].state === 'connecting'
+            })
+            if (connecting) pollRef.current = setTimeout(load, 900)
           })
           .catch(function (err) {
             patch({ loading: false, error: String((err && err.message) || err) })
           })
       }
 
-      useEffect(load, [])
+      useEffect(function () {
+        load()
+        return stopPoll
+      }, [])
 
       // 乐观锁冲突（409）：别的窗口/页面改过配置，刷新后再让用户确认；
       // 列表已重载，先前展开的确认条对应的配置可能已变，一并收起。

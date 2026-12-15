@@ -115,6 +115,24 @@ test('findProjectRoot 没有 .git 时退回起始目录', async () => {
   assert.equal(found === orphan || orphan.startsWith(found), true)
 })
 
+test('buildContext 在 cwd 是 git 仓库子目录时把项目根解析到仓库根（与官方 provider 同规则）', async () => {
+  const nested = join(project, 'packages', 'sub')
+  await writeSkill(
+    join(nested, '.dsh', 'skills', 'sub-skill', 'SKILL.md'),
+    '---\nname: sub-skill\ndescription: nested cwd\n---\nbody\n',
+  )
+  const ctx = await buildContext({ cwd: nested, customSkillDirs: [], bundledSkillDir: '', projects: [] })
+  const projectDsh = ctx.roots.find((root) => root.source === 'project-dsh')
+  assert.equal(toPosixPath(projectDsh.path).endsWith('/proj/.dsh/skills'), true, '项目根应是最近的 .git 祖先')
+  assert.equal(toPosixPath(projectDsh.path).includes('/packages/sub/'), false, '不能把 cwd 子目录当项目根')
+  assert.deepEqual(ctx.projectRoots, [project])
+  assert.equal(
+    ctx.entries.some((entry) => entry.path.includes('sub-skill')),
+    false,
+    '子目录里的 .dsh/skills 不属于项目根技能根',
+  )
+})
+
 test('resolveRoots 按官方 rank 顺序给出根目录', () => {
   const roots = resolveRoots({
     cwd: project,

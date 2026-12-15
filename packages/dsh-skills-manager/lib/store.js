@@ -30,7 +30,7 @@ import {
   summarize,
   validateSkillInput,
 } from './logic.js'
-import { discoverSkillFiles, readSkillFileText, resolveRoots, SKILL_FILE_NAME, toPosixPath } from './roots.js'
+import { discoverSkillFiles, findProjectRoot, readSkillFileText, resolveRoots, SKILL_FILE_NAME, toPosixPath } from './roots.js'
 
 /** 回收站目录名（点开头 → provider 天然跳过）。 */
 export const TRASH_DIR_NAME = '.trash'
@@ -51,7 +51,12 @@ export async function buildContext(config = {}) {
   const seen = new Set()
   for (const candidate of [cwd, ...(Array.isArray(config.projects) ? config.projects : [])]) {
     if (typeof candidate !== 'string' || candidate.trim() === '') continue
-    const resolved = resolvePath(candidate)
+    // 项目根 = 最近的含 .git 的祖先（与官方 provider、DSH 技能注册表同规则）。
+    // 以前这里直接把 cwd 当项目根：cwd 位于 git 仓库子目录时（monorepo 子包、
+    // 或本仓库的 .compat 隔离目录），管理器在 <cwd>/.dsh/skills 里建/列技能，
+    // 而 provider 与 DSH 扫的是 <仓库根>/.dsh/skills——刚建好的技能永远停在
+    // 「磁盘上有、但还没进入 DSH 目录（提供者刷新延迟）」。
+    const resolved = await findProjectRoot(resolvePath(candidate))
     const key = toPosixPath(resolved).toLowerCase()
     if (seen.has(key)) continue
     seen.add(key)

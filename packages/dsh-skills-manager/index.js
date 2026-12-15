@@ -189,11 +189,18 @@ export function apply(ctx, config) {
   // （模型加载它就会撞上注册表的内部 TypeError），刚建好的技能也进不去。
   let skillProviderControl = null
   {
-    const skillsService = ctx.get('skills')
-    if (skillsService === undefined || typeof skillsService.registerProvider !== 'function') {
-      ctx.logger.warn('dsh-skills-manager: skills 服务不可用，管理器里的技能不会进入 DSH 目录（只能在面板查看）')
-    } else {
-      ctx.effect(
+    // 等 skills 服务就绪再注册提供者：DSH 0.3.0-rc.2 起本插件可能先于 dsh-skill 装载，
+    // 在 apply 里直接 ctx.get('skills') 会拿到 undefined，提供者永远不注册——面板里
+    // 刚建的技能就一直停在「磁盘上有、但还没进入 DSH 目录（提供者刷新延迟）」。
+    // ctx.inject 在服务出现时回调（服务卸载时随 fiber 释放），面板本身不依赖它，
+    // 所以 skills 缺席时设置页仍照常可用，只是技能不进 DSH 目录（并有告警）。
+    ctx.inject(['skills'], (skillsCtx) => {
+      const skillsService = skillsCtx.get('skills')
+      if (skillsService === undefined || typeof skillsService.registerProvider !== 'function') {
+        ctx.logger.warn('dsh-skills-manager: skills 服务不可用，管理器里的技能不会进入 DSH 目录（只能在面板查看）')
+        return
+      }
+      skillsCtx.effect(
         () =>
           skillsService.registerProvider(
             createSkillProviderFactory(readConfig, {
@@ -205,7 +212,7 @@ export function apply(ctx, config) {
           ),
         'dsh-skills-manager: skill provider',
       )
-    }
+    })
   }
 
   /**
