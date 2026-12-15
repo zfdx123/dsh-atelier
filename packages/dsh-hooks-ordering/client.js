@@ -888,7 +888,7 @@
           body = e(
             'div',
             { className: CLASS },
-            renderListField(t('fieldHooks'), 'hooks', draft.hooks, 8),
+            renderListField(t('fieldHooks'), 'hooks', draft.hooks, 12),
             renderListField(t('fieldSerialHooks'), 'serialHooks', draft.serialHooks, 3),
             renderLineField(t('fieldLog'), 'log', draft.log),
           )

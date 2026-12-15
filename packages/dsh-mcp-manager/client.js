@@ -22,6 +22,7 @@ window.__ModuleLoader__.load({
     var React = require('react')
     var useState = React.useState
     var useEffect = React.useEffect
+    var useRef = React.useRef
 
     var API = '/api/mcp/servers'
     var e = React.createElement
@@ -425,6 +426,24 @@ window.__ModuleLoader__.load({
       },
       dot: { width: 8, height: 8, borderRadius: '50%', display: 'inline-block', flex: 'none' },
       actions: { display: 'flex', gap: 8, marginTop: 2, alignItems: 'center', flexWrap: 'wrap' },
+      // 工具条：添加/刷新并排，按钮不再被 section 的 flex 列拉满整行。
+      toolbar: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
+      // 表单操作条吸底：表单比设置弹窗高时，保存/取消始终停在视口底部可见。
+      // 负 margin 让底色贴到卡片左右下边缘，盖住从下方滚过的表单字段。
+      formActions: {
+        position: 'sticky',
+        bottom: 0,
+        zIndex: 2,
+        display: 'flex',
+        gap: 8,
+        margin: '4px -14px -12px',
+        padding: '10px 14px',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        background: 'var(--dsw-alias-bg-base, #fff)',
+        borderTop: '1px solid var(--mcp-border)',
+        borderRadius: '0 0 12px 12px',
+      },
       // 开关 + 它的动作词（「开启」/「关闭」仍原样显示，只是控件换成了外壳的 Switch）。
       toggleRow: {
         display: 'inline-flex',
@@ -985,6 +1004,23 @@ window.__ModuleLoader__.load({
       })
       var f = holder[0]
       var setF = holder[1]
+      // 打开表单时把它滚进视口并聚焦第一个输入框：表单排在列表之后，不滚过去的
+      // 话用户只看到按钮消失、表单在首屏外，保存/取消也在首屏外。
+      var formRef = useRef(null)
+      useEffect(function () {
+        var node = formRef.current
+        if (node && typeof node.scrollIntoView === 'function') {
+          node.scrollIntoView({ block: 'start', behavior: 'smooth' })
+        }
+        var first = node && node.querySelector ? node.querySelector('input, select, textarea') : null
+        if (first && typeof first.focus === 'function') {
+          try {
+            first.focus({ preventScroll: true })
+          } catch (err) {
+            /* older engines ignore the options object */
+          }
+        }
+      }, [])
       var set = function (key) {
         return function (ev) {
           var next = Object.assign({}, f)
@@ -1043,7 +1079,7 @@ window.__ModuleLoader__.load({
 
       return e(
         'div',
-        { style: S.card },
+        { style: S.card, ref: formRef },
         field(t('fieldName'), text('serverName', t('phName'))),
         field(
           t('fieldTransport'),
@@ -1082,7 +1118,7 @@ window.__ModuleLoader__.load({
         props.error ? e('p', { style: S.error }, props.error) : null,
         e(
           'div',
-          { style: S.actions },
+          { style: S.formActions },
           button(
             {
               variant: 'primary',
@@ -1300,19 +1336,23 @@ window.__ModuleLoader__.load({
                 patch({ editing: null, formError: '' })
               },
             })
-          : button(
-              {
-                variant: 'primary',
-                // 加号走外壳图标时，文案换成字典里不带字形的那条（addServer 自带全角 ＋，
-                // 两者叠加会画出两个加号）；拿不到图标就一字不改地用字形文案。
-                icon: addIcon,
-                onClick: function () {
-                  patch({ editing: 'new', formError: '' })
+          : e(
+              'div',
+              { style: S.toolbar },
+              button(
+                {
+                  variant: 'primary',
+                  // 加号走外壳图标时，文案换成字典里不带字形的那条（addServer 自带全角 ＋，
+                  // 两者叠加会画出两个加号）；拿不到图标就一字不改地用字形文案。
+                  icon: addIcon,
+                  onClick: function () {
+                    patch({ editing: 'new', formError: '' })
+                  },
                 },
-              },
-              addIcon === null ? t('addServer') : t('addServerNoIcon'),
+                addIcon === null ? t('addServer') : t('addServerNoIcon'),
+              ),
+              button({ icon: iconNode('IconRefreshOutlineRegular'), onClick: load }, t('refresh')),
             ),
-        e('div', { style: S.actions }, button({ icon: iconNode('IconRefreshOutlineRegular'), onClick: load }, t('refresh'))),
       )
     }
 

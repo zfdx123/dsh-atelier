@@ -18,6 +18,7 @@ const CSS = `
 .meowmem_set_subtitle{color:var(--dsw-alias-label-caption);font-size:12px;line-height:1.6;margin:0;max-width:640px}
 .meowmem_toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .meowmem_filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meowmem_filters .meowmem_input{flex:1 1 200px;min-width:160px}
 /* 表单控件：不写死 color-scheme —— 继承 DSH 设在 <html> 上的 colorScheme
    （ui-theme 引导按主题设置 light/dark），原生弹出层/滚动条自动跟随主题。 */
 .meowmem_input,.meowmem_select,.meowmem_input_sm,.meowmem_textarea{background:transparent;border:1px solid var(--dsw-alias-border-l3);border-radius:8px;color:inherit;font-size:13px;padding:6px 10px;transition:border-color .15s}
@@ -679,9 +680,17 @@ function MemoryForm(props: {
 
   const levelOpts = Object.keys(LEVEL_KEYS).map((k) => el('option', { key: k, value: k }, levelLabel(k)))
 
+  const formRef = React.useRef<HTMLDivElement | null>(null)
+  React.useEffect(() => {
+    const node = formRef.current
+    if (node && typeof node.scrollIntoView === 'function') {
+      node.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+  }, [])
+
   return el(
     'div',
-    { className: 'meowmem_form' },
+    { className: 'meowmem_form', ref: formRef },
     el(
       'div',
       { className: 'meowmem_form_head' },
@@ -1068,13 +1077,11 @@ function MemorySettingsSection(props: Record<string, unknown>): React.ReactEleme
     el(
       'div',
       { className: 'meowmem_filters' },
-      el('span', { className: 'meowmem_count' }, t(isGlobalView ? 'countGlobal' : 'count', { n: memories.length })),
       el('input', {
         className: 'meowmem_input',
         placeholder: t('searchPlaceholder'),
         value: query,
         onChange: (e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value),
-        style: { flex: '1 1 160px' },
       }),
       el(
         'select',
@@ -1089,6 +1096,7 @@ function MemorySettingsSection(props: Record<string, unknown>): React.ReactEleme
         el('option', { value: 'archived' }, t('statusArchived')),
         el('option', { value: 'all' }, t('statusAll')),
       ),
+      el('span', { className: 'meowmem_count' }, t(isGlobalView ? 'countGlobal' : 'count', { n: memories.length })),
       hostButton({
         variant: 'ghost',
         icon: refreshIcon,

@@ -22,6 +22,7 @@ const PRIMITIVES_ID = '@deepseek-ai/dsh-client-ui-primitives'
 const fakeReact = {
   useState: (init) => [init, () => {}],
   useEffect: () => {},
+  useRef: (init) => ({ current: init === undefined ? null : init }),
   createElement: function createElement(type, props) {
     const children = Array.prototype.slice
       .call(arguments, 2)
@@ -925,6 +926,7 @@ describe('危险操作确认：外壳原生 RiskConfirmation（kit 路径）与�
     const react = {
       createElement: fakeReact.createElement,
       useEffect: () => {},
+      useRef: (init) => ({ current: init === undefined ? null : init }),
       useState: (init) => {
         current = Object.assign({}, init, state)
         return [current, (updater) => updates.push(typeof updater === 'function' ? updater(current) : updater)]

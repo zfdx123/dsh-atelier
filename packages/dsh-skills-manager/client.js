@@ -608,6 +608,21 @@ window.__ModuleLoader__.load({
         borderTop: '1px solid var(--sm-border)',
         paddingTop: 10,
       },
+      // 表单操作条吸底：表单排在根目录/自定义目录卡片之后，比弹窗高时保存/创建
+      // 必须始终停在视口底部可见。
+      formActions: {
+        position: 'sticky',
+        bottom: 0,
+        zIndex: 2,
+        display: 'flex',
+        gap: 6,
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        padding: '8px 0',
+        marginTop: 2,
+        background: 'var(--dsw-alias-bg-base, #fff)',
+        borderTop: '1px solid var(--sm-border)',
+      },
       group: { display: 'flex', flexDirection: 'column', gap: 4 },
       groupTitle: {
         fontSize: 11,
@@ -1427,7 +1442,7 @@ window.__ModuleLoader__.load({
         ),
         e(
           'div',
-          { style: S.actions },
+          { style: S.formActions },
           button(
             {
               variant: 'primary',
@@ -1544,7 +1559,7 @@ window.__ModuleLoader__.load({
         ),
         e(
           'div',
-          { style: S.actions },
+          { style: S.formActions },
           button({ variant: 'primary', disabled: busy, onClick: save }, busy ? t('saving') : t('save')),
           button(
             {
@@ -1577,6 +1592,34 @@ window.__ModuleLoader__.load({
       var summary = data.summary
       // 新建按钮的前置图标：拿得到外壳图标就用它，文案换成无字形的那条（见 button 调用）。
       var addIcon = icon('IconPlusOutlineRegular', 16)
+
+      // 面板（新建技能 / 详情 / 回收站）打开时滚进视口并聚焦第一个输入框：
+      // 面板排在根目录与自定义目录卡片之后，不滚过去就落在首屏之外。
+      var panelKey =
+        panel === 'create' || panel === 'trash'
+          ? panel
+          : panel && panel.kind === 'detail'
+            ? 'detail:' + (panel.skill && panel.skill.path ? panel.skill.path : '')
+            : ''
+      var panelRef = useRef(null)
+      useEffect(
+        function () {
+          if (!panelKey) return
+          var node = panelRef.current
+          if (node && typeof node.scrollIntoView === 'function') {
+            node.scrollIntoView({ block: 'start', behavior: 'smooth' })
+          }
+          var first = node && node.querySelector ? node.querySelector('input, select, textarea') : null
+          if (first && typeof first.focus === 'function') {
+            try {
+              first.focus({ preventScroll: true })
+            } catch (err) {
+              /* older engines ignore the options object */
+            }
+          }
+        },
+        [panelKey],
+      )
 
       return e(
         'div',
@@ -1695,59 +1738,63 @@ window.__ModuleLoader__.load({
               notify: props.notify,
             }),
 
-        panel === 'create'
-          ? e(CreateForm, {
-              roots: roots,
-              busy: busy,
-              onCancel: function () {
-                props.onPanel(null)
-              },
-              onSubmit: function (form) {
-                props.onCreate(form)
-              },
-            })
-          : null,
+        e(
+          'div',
+          { ref: panelRef },
+          panel === 'create'
+            ? e(CreateForm, {
+                roots: roots,
+                busy: busy,
+                onCancel: function () {
+                  props.onPanel(null)
+                },
+                onSubmit: function (form) {
+                  props.onCreate(form)
+                },
+              })
+            : null,
 
-        panel && panel.kind === 'detail'
-          ? e(DetailPanel, {
-              skill: panel.skill,
-              busy: busy,
-              onSave: props.onSave,
-              onReload: function (skill) {
-                props.onRead(skill)
-              },
-              onClose: function () {
-                props.onPanel(null)
-              },
-              notify: props.notify,
-            })
-          : null,
+          panel && panel.kind === 'detail'
+            ? e(DetailPanel, {
+                skill: panel.skill,
+                busy: busy,
+                onSave: props.onSave,
+                onReload: function (skill) {
+                  props.onRead(skill)
+                },
+                onClose: function () {
+                  props.onPanel(null)
+                },
+                notify: props.notify,
+              })
+            : null,
 
-        panel === 'trash'
-          ? e(
-              'div',
-              { style: S.form },
-              e('div', { style: S.groupTitle }, t('trash')),
-              e('p', { style: S.hint }, t('trashHint')),
-              (props.trash || []).length === 0
-                ? e('p', { style: S.intro }, t('trashEmpty'))
-                : props.trash.map(function (item) {
-                    return e('div', { key: item.path, style: S.detail }, (item.mtime || '') + '  ' + item.path)
-                  }),
-              e(
+          panel === 'trash'
+            ? e(
                 'div',
-                { style: S.actions },
-                button(
-                  {
-                    onClick: function () {
-                      props.onPanel(null)
+                { style: S.form },
+                e('div', { style: S.groupTitle }, t('trash')),
+                e('p', { style: S.hint }, t('trashHint')),
+                (props.trash || []).length === 0
+                  ? e('p', { style: S.intro }, t('trashEmpty'))
+                  : props.trash.map(function (item) {
+                      return e('div', { key: item.path, style: S.detail }, (item.mtime || '') + '  ' + item.path)
+                    }),
+                e(
+                  'div',
+                  { style: S.actions },
+                  button(
+                    {
+                      onClick: function () {
+                        props.onPanel(null)
+                      },
                     },
-                  },
-                  t('close'),
+                    t('close'),
+                  ),
                 ),
-              ),
-            )
-          : null,
+              )
+            : null,
+        ),
 
         groups.length === 0
           ? e('p', { style: S.intro }, t('emptySkills'))

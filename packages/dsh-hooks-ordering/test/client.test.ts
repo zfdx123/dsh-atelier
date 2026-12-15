@@ -700,7 +700,7 @@ describe('the shell primitives', () => {
     expect(inputs[0]!.props.id).toBe('dsh-hooks-ordering-log')
     expect(inputs[0]!.props.type).toBe('text')
     expect(inputs[0]!.props.disabled).toBe(false)
-    expect(collectByType(tree, 'textarea').map((area) => area.props.rows)).toEqual([8, 3])
+    expect(collectByType(tree, 'textarea').map((area) => area.props.rows)).toEqual([12, 3])
     expect(collectByType(tree, 'input')).toHaveLength(0)
 
     const texts = collectText(tree)
@@ -754,7 +754,7 @@ describe('the shell primitives', () => {
     expect(buttons.map((button) => button.props.disabled)).toEqual([false, false])
     expect(collectByType(tree, 'input').map((input) => input.props.type)).toEqual(['text'])
     expect(collectByType(tree, 'input')[0]!.props.id).toBe('dsh-hooks-ordering-log')
-    expect(collectByType(tree, 'textarea').map((area) => area.props.rows)).toEqual([8, 3])
+    expect(collectByType(tree, 'textarea').map((area) => area.props.rows)).toEqual([12, 3])
 
     // The failure status and the read-only banner still render, in plugin styling.
     expect(textOf(mod.saveFailedStatus('disk full'))).toContain('保存失败：disk full')

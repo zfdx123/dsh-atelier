@@ -35,6 +35,7 @@ window.__ModuleLoader__.load({
     const NS = 'sessionCleaner'
     const zh = {
       nav: '会话清理',
+      intro: '按工作区列出会话。删除是不可恢复的；正在运行的会话会被拒绝，需等它跑完或先中止。',
       search: '搜索会话',
       loading: '正在读取会话…',
       empty: '没有匹配的会话。',
@@ -64,6 +65,8 @@ window.__ModuleLoader__.load({
     }
     const en = {
       nav: 'Session cleaner',
+      intro:
+        'Sessions grouped by workspace. Deleting is permanent; a running session is refused until it finishes or stops.',
       search: 'Search sessions',
       loading: 'Reading sessions…',
       empty: 'No matching sessions.',
@@ -250,6 +253,9 @@ window.__ModuleLoader__.load({
         font: 'inherit',
       },
       status: { color: 'var(--dsw-alias-label-tertiary)', margin: 0, fontSize: 13, lineHeight: '20px' },
+      head: { display: 'flex', flexDirection: 'column', gap: 4 },
+      heading: { margin: 0, fontSize: 16, fontWeight: 500, lineHeight: '24px', color: 'var(--dsw-alias-label-primary)' },
+      intro: { margin: 0, fontSize: 13, lineHeight: '20px', color: 'var(--dsw-alias-label-tertiary)' },
       search: { position: 'relative', display: 'flex', alignItems: 'center', width: '100%' },
       /** The box the search glyph rides: a kit icon drops `style`, the box keeps it. */
       searchGlyph: {
@@ -735,6 +741,10 @@ window.__ModuleLoader__.load({
       })
 
       return React.createElement('div', { style: S.section }, [
+        React.createElement('div', { key: 'head', style: S.head }, [
+          React.createElement('h2', { key: 't', style: S.heading }, t('nav')),
+          React.createElement('p', { key: 'i', style: S.intro }, t('intro')),
+        ]),
         React.createElement('div', { key: 'search', style: S.search }, [
           React.createElement(Glyph, {
             key: 'i',

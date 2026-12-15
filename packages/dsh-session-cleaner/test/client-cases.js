@@ -972,7 +972,12 @@ export const clientCases = [
       search(harness, 'nothing matches this')
       assert.equal(groups(harness.tree()).length, 0, 'no hit leaves no group')
       assert.equal(
-        textOf(find(harness.tree(), (element) => element.type === 'p')).includes('没有匹配的会话'),
+        textOf(
+          find(
+            harness.tree(),
+            (element) => element.type === 'p' && textOf(element).includes('没有匹配的会话'),
+          ),
+        ).includes('没有匹配的会话'),
         true,
         'and says so',
       )

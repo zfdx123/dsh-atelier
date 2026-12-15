@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packagesDir = path.join(root, 'packages')
 /** The plugins release in lockstep. */
-const PLUGIN_VERSION = '1.0.20'
+const PLUGIN_VERSION = '1.0.21'
 /**
  * The aggregator versions on its own: it only carries the bundle composition, so
  * changing which plugins are in the set must not force a republish of plugins
@@ -25,11 +25,11 @@ const PLUGIN_VERSION = '1.0.20'
 const AGGREGATOR = 'dsh-atelier'
 const EXCLUDED = new Set(['dsh-opencode-go'])
 /**
- * 声明支持的 DSH 运行时，**逐条显式**列出。当前只支持 `0.2.3-alpha.2`（1.0.20 起
+ * 声明支持的 DSH 运行时，**逐条显式**列出。当前只支持 `0.3.0-rc.2`（1.0.20 起
  * 收窄：`0.1.7-rc.2` / `0.2.0-rc.*` / `0.2.1-alpha.*` / `0.2.1-rc.*` 都不再被接纳）。
  *
  * 严格 semver 对 prerelease 的规则：带 prerelease 的**候选**只能被「元组相同且自带
- * prerelease」的比较器接纳。`^0.2.3-alpha.2` 展开成 `>=0.2.3-alpha.2 <0.3.0-0`
+ * prerelease」的比较器接纳。`^0.3.0-rc.2` 展开成 `>=0.3.0-rc.2 <0.4.0-0`
  * （0.x 的 caret 上界落在下一个 minor），于是它严格收下 `0.2.3-alpha.2` /
  * `0.2.3` / `0.2.4`，却**不收** `0.2.4-alpha.1`（元组 0.2.4
  * 没有带 prerelease 的比较器）与 `0.2.2-rc.5`（低于下界）。要同时支持两个元组就得
@@ -48,7 +48,7 @@ const EXCLUDED = new Set(['dsh-opencode-go'])
  * 这里不重实现 semver：只强制「每个受支持的运行时都有一条显式 caret」，把范围漂移变成
  * 一次刻意修改。真正的 satisfies 判定由 DSH 自己的闸门与隔离 profile 实装核对负责。
  */
-const SUPPORTED_DSH = ['^0.2.3-alpha.2']
+const SUPPORTED_DSH = ['^0.3.0-rc.2']
 /**
  * 宿主运行时提供的 cordis 版本范围，**照抄 DSH 自己的声明**。
  *
@@ -63,7 +63,7 @@ const SUPPORTED_DSH = ['^0.2.3-alpha.2']
  * 我们的插件跑在宿主的 cordis 里，peer 范围因此纯粹是兼容性契约：写宽写窄直接决定能不能装、
  * 以及在哪个版本上被验证过；把它钉成常量，范围漂移由闸门拦下。
  */
-const SUPPORTED_CORDIS = '~4.2.0-alpha.1'
+const SUPPORTED_CORDIS = '~4.2.0'
 /**
  * 宿主运行时要求的 Node 范围，**照抄 DSH 自己的 `engines.node`**。
  *
