@@ -647,7 +647,7 @@
             // The event surface lives on `ctx.remote` itself, not on the
             // namespace: a shipped settings page listens as
             // `ctx.remote.$on('credentials/reference-updated', …)` while
-            // declaring `inject: ['remote', 'remote.<ns>']`.
+            // declaring `inject: ['remote', 'remote:<ns>']` (Cordis 4.2.2+ key form).
             var events = ctx && ctx.remote
             if (!events || typeof events.$on !== 'function') return function () {}
             try {
@@ -934,12 +934,15 @@
       }
 
       // ── plugin ─────────────────────────────────────────────────────────────
-      // 'remote.settings' is a required service: the settings Remote namespace
+      // 'remote:settings' is a required service: the settings Remote namespace
       // is how a 0.1.7 page reads and writes its entry. Without it the page is
       // not registered at all, rather than rendering an editor that cannot save.
-      // 0.1.6 exposed `settingsScope` instead; that service no longer exists, so
-      // naming it here would leave this plugin permanently pending.
-      var inject = ['slots', 'remote', 'remote.settings', 'locale']
+      // DSH 0.4.0-alpha.1 ships Cordis 4.2.2, where associated service keys use
+      // ':' (`remote:<namespace>`); the old dotted key still loads only through
+      // a silent compatibility shim scheduled for removal. 0.1.6 exposed
+      // `settingsScope` instead; that service no longer exists, so naming it
+      // here would leave this plugin permanently pending.
+      var inject = ['slots', 'remote', 'remote:settings', 'locale']
 
       /** @param ctx - the client plugin context. */
       function apply(ctx) {

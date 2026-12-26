@@ -59,11 +59,16 @@ export const inject = ['settings']
  * value the caller consumes without awaiting cannot carry ordered participants,
  * so controlling it by default would install a bracket nothing may ever
  * register into — the same dead configuration by a different route.
+ *
+ * DSH 0.4.0-alpha.1 replaced `agent/request-error` (fired only on failure)
+ * with `agent/request-finish` (fired after every attempt, whatever its
+ * finish reason). The old name is no longer declared or dispatched, so a
+ * bracket on it would control nothing; the list follows the live name.
  */
 export const DEFAULT_WATERFALL_HOOKS: readonly string[] = [
   'agent/pre-step',
   'agent/request',
-  'agent/request-error',
+  'agent/request-finish',
   'system-prompt/assemble',
   'tools/pre-execute',
   'tools/execute',

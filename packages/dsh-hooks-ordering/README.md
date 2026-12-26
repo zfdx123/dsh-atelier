@@ -126,7 +126,7 @@ ctx.plugin(HookOrdering, { log: './hooks-ordering-dag.json' })
 - **serial 用双协调器。** `SerialHookOrdering` 没有 `next()` 可以包裹，所以它用一个 `prepend` 过的 **front** 协调器先于原生链执行（在这里 bail 会短路整次派发），以及一个追加在末尾的 **back** 协调器，尽力最后执行。
 - **稳定拓扑排序。** 并列时保持输入顺序；未知的 `before`/`after` 目标是无操作；出现环时抛 `OrderingCycleError` 并点名被阻塞的条目。
 - **约束图可查。** `dumpDag()` 把每个受控钩子的约束图渲染成普通对象（`{ sections: [{ hook, phase, nodes, edges }] }`）；配置 `log` 后每次注册变化都会写文件，失败只 `console.warn`。
-- **控制真实的 dsh 钩子。** 根入口是一个 dsh 插件，挂载上述两个服务并接管那些被多个包共同贡献、**且返回契约扛得住异步包夹**的 dsh 钩子：默认 10 个 waterfall 钩子（`agent/pre-step`、`agent/request`、`agent/request-error`、`system-prompt/assemble`、`tools/pre-execute`、`tools/execute`、`tools/post-execute`、`fs/write-intent`、`fs/edit-intent`、`approval/request`）与 1 个 serial 钩子（`agent/turn-stopping`）。这些名字都对着安装版本核过：每一个都是真实派发的事件，且派发方都会 `await`，所以包夹的异步阶段不会改变钩子的返回类型。
+- **控制真实的 dsh 钩子。** 根入口是一个 dsh 插件，挂载上述两个服务并接管那些被多个包共同贡献、**且返回契约扛得住异步包夹**的 dsh 钩子：默认 10 个 waterfall 钩子（`agent/pre-step`、`agent/request`、`agent/request-finish`、`system-prompt/assemble`、`tools/pre-execute`、`tools/execute`、`tools/post-execute`、`fs/write-intent`、`fs/edit-intent`、`approval/request`）与 1 个 serial 钩子（`agent/turn-stopping`）。这些名字都对着安装版本核过：每一个都是真实派发的事件，且派发方都会 `await`，所以包夹的异步阶段不会改变钩子的返回类型。DSH `0.4.0-alpha.1` 移除了只在失败时触发的 `agent/request-error`，改为每次模型请求尝试结束后都会派发（且被 `await`）的 `agent/request-finish`，默认名单随运行时更新为新名字；旧名字已无派发方，留着只会是一份永远不生效的配置。客户端半包 `inject` 里的关联服务键也随 Cordis 4.2.2 从 `remote.settings` 迁移到 `remote:settings`（属性访问写法 `ctx.remote.settings` 不变）。
 - **带一个浏览器设置页。** 页面名「钩子排序」，命名空间 `hooks-ordering`；客户端那一半优先使用外壳自带的 UI 原子（`Button`/`Input`/`Tag`/`StateDot`），拿不到时整体退回插件自绘的元素，不会白屏。
 - **可选择的使用高度**（三层，互不依赖）：
 
@@ -204,9 +204,9 @@ ctx.plugin(HookOrdering, { log: './hooks-ordering-dag.json' })
 
 ## 前置要求
 
-- DeepSeek Harness `^0.3.0-rc.2`（`engines.dsh`）
+- DeepSeek Harness `^0.4.0-alpha.1`（`engines.dsh`）
 - Node `^24.22.3 || >=26.13.1`（照抄 DSH 0.2.3 的 `engines.node`）
-- peer `@deepseek-ai/cordis ~4.2.0`；dsh 层另外声明可选的 peer `@deepseek-ai/dsh-settings ^0.3.0-rc.2`
+- peer `@deepseek-ai/cordis ~4.2.2-alpha.3`；dsh 层另外声明可选的 peer `@deepseek-ai/dsh-settings ^0.4.0-alpha.1`
 - 设置页需要 web profile（`dsh.client.platform = web`）与外壳的客户端组件表；拿不到原生组件时表单逐处降级，但页面本身仍需客户端那一半
 
 ## 已知限制

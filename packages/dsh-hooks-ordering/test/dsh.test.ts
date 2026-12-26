@@ -29,12 +29,22 @@ describe('the dsh layer plugin', () => {
     expect(DEFAULT_SERIAL_HOOKS).toEqual(['agent/turn-stopping'])
   })
 
+  it('tracks the live agent request event name: agent/request-finish, not the removed agent/request-error', () => {
+    // DSH 0.4.0-alpha.1 removed `agent/request-error` (it only fired on a
+    // failed attempt) and dispatches the awaited waterfall `agent/request-finish`
+    // after every finished attempt. A controlled name nothing dispatches is
+    // dead configuration, so the default set must carry only the live name.
+    expect(DEFAULT_WATERFALL_HOOKS).toContain('agent/request-finish')
+    expect(DEFAULT_WATERFALL_HOOKS).not.toContain('agent/request-error')
+  })
+
   it('mounts both services and controls the default dsh hooks', async () => {
     const ctx = new Context()
     apply(ctx, {})
     await flush()
     // A default waterfall hook is controlled (plan does not throw).
     expect(ctx.hooksOrdering.plan('agent/pre-step', 'front')).toEqual([])
+    expect(ctx.hooksOrdering.plan('agent/request-finish', 'front')).toEqual([])
     expect(ctx.hooksOrdering.plan('tools/post-execute', 'front')).toEqual([])
     // The default serial hook is controlled.
     expect(ctx.serialHooksOrdering.plan('agent/turn-stopping', 'front')).toEqual([])

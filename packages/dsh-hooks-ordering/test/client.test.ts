@@ -507,7 +507,7 @@ describe('the client half', () => {
   it('exposes apply + inject once the factory is called with require', async () => {
     const registration = await loadClient()
     const mod = registration.factory(() => createReactDouble().react)
-    expect(mod.inject).toEqual(['slots', 'remote', 'remote.settings', 'locale'])
+    expect(mod.inject).toEqual(['slots', 'remote', 'remote:settings', 'locale'])
     expect(typeof mod.apply).toBe('function')
   })
 
@@ -578,8 +578,11 @@ describe('the client half', () => {
     // surfaced the whole composition as "Failed to load plugins".
     const mod = (await loadClient()).factory(() => createReactDouble().react)
     expect(mod.inject).not.toContain('settingsScope')
-    // The replacement is the settings Remote namespace.
-    expect(mod.inject).toContain('remote.settings')
+    // The replacement is the settings Remote namespace, in Cordis 4.2.2+'s
+    // associated-service key form (`remote:<namespace>`); the dotted form only
+    // survives through a compatibility shim that later releases remove.
+    expect(mod.inject).toContain('remote:settings')
+    expect(mod.inject).not.toContain('remote.settings')
   })
 
   it('contributes one settings page for the hooks-ordering namespace', async () => {
@@ -778,7 +781,7 @@ describe('the shell primitives', () => {
     const mod = await moduleWith('missing')
     const { ctx, sections } = recordingContext()
     mod.apply(ctx)
-    expect(mod.inject).toEqual(['slots', 'remote', 'remote.settings', 'locale'])
+    expect(mod.inject).toEqual(['slots', 'remote', 'remote:settings', 'locale'])
     expect(sections).toHaveLength(1)
     expect(sections[0]!.options).toMatchObject({ name: 'settings.section', id: 'hooks-ordering', order: 27 })
   })

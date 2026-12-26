@@ -132,9 +132,31 @@ export async function apply(ctx: HostCtx, config: unknown): Promise<void> {
       const scoped = scope as { get: (n: string) => unknown }
       readWorkspaces = () => {
         try {
-          const reg = scoped.get('workspaceRegistry') as { list?: () => ReadonlyArray<{ path?: string }> } | undefined
+          const reg = scoped.get('workspaceRegistry') as
+            | {
+                list?: () => ReadonlyArray<{ path?: string; defaultEnvironmentId?: string }>
+                environments?: { mainDirectory?: (id: string) => string }
+              }
+            | undefined
           const list = typeof reg?.list === 'function' ? reg.list() : []
-          return list.map((w) => (typeof w.path === 'string' ? w.path : '')).filter((p) => p !== '')
+          // DSH 0.4.0-alpha.1（workspace 存储域 v3）起 Workspace 不再有 `path`：
+          // 目录移进工作区拥有的环境，经
+          // `environments.mainDirectory(workspace.defaultEnvironmentId)` 读取。
+          // 旧版记录（或测试替身）若仍直接给 `path`，保留兜底。
+          return list
+            .map((w) => {
+              const envId = w.defaultEnvironmentId
+              if (typeof envId === 'string' && envId !== '' && typeof reg?.environments?.mainDirectory === 'function') {
+                try {
+                  const dir = reg.environments.mainDirectory(envId)
+                  if (typeof dir === 'string' && dir !== '') return dir
+                } catch {
+                  /* 环境已删除或查询失败：按无目录处理，不拖垮整个清单 */
+                }
+              }
+              return typeof w.path === 'string' ? w.path : ''
+            })
+            .filter((p) => p !== '')
         } catch {
           return [] // workspaceRegistry 不可用不是错误：设置页仍可读单工作区
         }

@@ -131,12 +131,12 @@ dsh plugin --profile web add @zfdx123/dsh-memery
    memory_* 工具 / 设置页路由 ────┘
 ```
 
-集成点（均按 DSH `^0.3.0-rc.2` 的运行时契约核实并实测；更早的 0.1.5-rc.1 / 0.2.0-rc.* / 0.2.1-alpha.* / 0.2.1-rc.* 是历史基线）：
+集成点（均按 DSH `^0.4.0-alpha.1` 的运行时契约核实并实测；更早的 0.1.5-rc.1 / 0.2.0-rc.* / 0.2.1-alpha.* / 0.2.1-rc.* / 0.3.0-rc.2 是历史基线）：
 
 - `ctx.tools.register(ToolDefinition)` —— 六个 `memory_*` 工具；
 - `ctx.on('agent/pre-step', …)` —— waterfall，把快照/命中拼进 `decision.messages`、插到真实用户消息之前；
 - `ctx.inject(['webServer'], …)` + `webServer.register({kind:'exact', path})` —— 设置页数据路由（`/dsh-memery/workspaces`、`/memories`、`/projects`、`/memory-add`、`/memory-update`、`/memory-delete`）。**必须延迟获取**，不要同步探测；
-- `ctx.inject(['workspaceRegistry'], …)` 读工作区清单时**每次请求现查**：清单若在激活时快照成数组，之后新增的工作区就永远进不了设置页；
+- `ctx.inject(['workspaceRegistry'], …)` 读工作区清单时**每次请求现查**：清单若在激活时快照成数组，之后新增的工作区就永远进不了设置页；DSH `0.4.0-alpha.1`（`workspace` 存储域 v3）起 `Workspace` 不再带 `path`，目录改从 `workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)` 读取（旧形状的 `w.path` 仅留作兜底）；
 - client：`slots.inject('settings.section', …)` 注册设置页标签页，`label` 写成 thunk，切语言不需要重新注册 slot；
 - client 原生 UI：`require('@deepseek-ai/dsh-client-ui-primitives')` —— 该名字在前端 `PLATFORM_MODULES`（平台模块表）里，拿到的是宿主同款 `RiskConfirmation` / `Button` / `Tag` / 图标。**必须惰性 + try/catch 地取**：顶层 `require` 在宿主缺该模块时会让 factory 物化抛错 → 插件 `did not activate`；取不到就逐项降级，激活不受影响。
 
@@ -156,10 +156,10 @@ dsh plugin --profile web add @zfdx123/dsh-memery
 
 ## 前置要求
 
-- **DSH `^0.3.0-rc.2`**（`package.json` 的 `engines.dsh`；peer 范围相同）；
+- **DSH `^0.4.0-alpha.1`**（`package.json` 的 `engines.dsh`；peer 范围相同）；
 - **Node `^24.22.3 || >=26.13.1`**（照抄 DSH 0.2.3 的 `engines.node`；本包自身对 `node:sqlite` 的免标志下限是 22.13，已被宿主要求覆盖）；
 - 装成 **profile bundle**（`dsh.bundle.patch` → `cordis.patch.yml`），并在 `dsh.client.platform: web` 的前端下使用——设置页只在 web 前端出现；
-- peer：`@deepseek-ai/cordis ~4.2.0`、`@deepseek-ai/dsh-llm ^0.3.0-rc.2`、`@deepseek-ai/dsh-tools ^0.3.0-rc.2`（最后一个声明为 optional peer）；
+- peer：`@deepseek-ai/cordis ~4.2.2-alpha.3`、`@deepseek-ai/dsh-llm ^0.4.0-alpha.1`、`@deepseek-ai/dsh-tools ^0.4.0-alpha.1`（最后一个声明为 optional peer）；
 - 不需要任何外部服务、端口、网络或 API key。
 
 ## 已知限制

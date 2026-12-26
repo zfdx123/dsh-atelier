@@ -205,10 +205,10 @@ mcp:
 | 组件 | 版本要求 |
 |---|---|
 | Node | **`^24.22.3 \|\| >=26.13.1`**（照抄 DSH 0.2.3 的 `engines.node`：内置 undici 首次包含 2026-11 安全修复的版本；`@deepseek-ai/dsh-mcp-client` 另需 `Promise.withResolvers`） |
-| DSH | **`^0.3.0-rc.2`**（`engines.dsh` 与 peer 范围。本包在 1.0.5 那一版按 `0.1.7-rc.2` 的设置 API 重写过；1.0.21 起收窄到这一条，已实测；`0.1.7-rc.2` / `0.2.0-rc.*` / `0.2.1-alpha.*` / `0.2.1-rc.*` 与更早的 `0.1.5` / `0.1.6-alpha.*` 都只是历史校对记录） |
-| `@deepseek-ai/dsh-mcp-client` | `^0.3.0-rc.2`（peerDependency，由运行时提供；`reconnect` 配置从 0.1.5 起可选，`maxInstructionBytes` 从 0.1.6 起可选、默认 32768） |
-| `@deepseek-ai/dsh-settings` | `^0.3.0-rc.2`（peerDependency，可选：`ctx.settings` 由宿主提供） |
-| `@deepseek-ai/cordis` | `~4.2.0`（peerDependency；照抄 DSH 自己的声明——0.3.0-rc.2 起是 `~4.2.0`，写旧了 `npm install` 直接 ERESOLVE） |
+| DSH | **`^0.4.0-alpha.1`**（`engines.dsh` 与 peer 范围。本包在 1.0.5 那一版按 `0.1.7-rc.2` 的设置 API 重写过；1.0.22 起收窄到这一条，已实测；`0.1.7-rc.2` / `0.2.0-rc.*` / `0.2.1-alpha.*` / `0.2.1-rc.*` / `0.3.0-*` 与更早的 `0.1.5` / `0.1.6-alpha.*` 都只是历史校对记录） |
+| `@deepseek-ai/dsh-mcp-client` | `^0.4.0-alpha.1`（peerDependency，由运行时提供；`reconnect` 配置从 0.1.5 起可选，`maxInstructionBytes` 从 0.1.6 起可选、默认 32768） |
+| `@deepseek-ai/dsh-settings` | `^0.4.0-alpha.1`（peerDependency，可选：`ctx.settings` 由宿主提供） |
+| `@deepseek-ai/cordis` | `~4.2.2-alpha.3`（peerDependency；照抄 DSH 自己的声明——0.4.0-alpha.1 起是 `~4.2.2-alpha.3`，写旧了 `npm install` 直接 ERESOLVE） |
 | `dsh` CLI + pnpm | `dsh plugin` 命令转发给 pnpm；本包按 profile 的 pnpm 布局安装 |
 
 普通依赖：`@deepseek-ai/schemastery`（配置 schema）与 `undici`（`^7.0.0 || ^8.0.0`，只用于按 origin 定制 TLS dispatcher）。客户端界面用外壳自带原生组件（`@deepseek-ai/dsh-client-ui-primitives`），拿不到时逐处降级，不会白屏。
@@ -262,19 +262,19 @@ mcp:
   MCP_LOG_CONTRACT_PRINT=1 node test/log-contract.test.js
   ```
 
-  同时把 `devDependencies` 的 `@deepseek-ai/dsh-mcp-client` 钉在**我们声明的**宿主版本（`^0.3.0-rc.2`），让本地测试与线上同源——测试跑的就是受支持的版本。
+  同时把 `devDependencies` 的 `@deepseek-ai/dsh-mcp-client` 钉在**我们声明的**宿主版本（`^0.4.0-alpha.1`），让本地测试与线上同源——测试跑的就是受支持的版本。
 
 ### 兼容性
 
 | 组件 | 版本要求 |
 |---|---|
 | Node | **`^24.22.3 \|\| >=26.13.1`**（照抄宿主） |
-| DSH | **`0.3.0-rc.2`**（1.0.21 起只声明 `^0.3.0-rc.2` 这一条，已实测） |
-| `@deepseek-ai/dsh-mcp-client` | `^0.3.0-rc.2`（peerDependency；0.2.2-rc.2 新增 credentials/deadline/status 等模块与 `closeTimeoutMs` 等配置字段，见下） |
-| `@deepseek-ai/dsh-settings` | `^0.3.0-rc.2`（peerDependency；表单投影只改了 Fiber 身份，`describe` / `mutate` 形状不变） |
-| `@deepseek-ai/cordis` | `~4.2.0` |
+| DSH | **`0.4.0-alpha.1`**（1.0.22 起只声明 `^0.4.0-alpha.1` 这一条，已实测） |
+| `@deepseek-ai/dsh-mcp-client` | `^0.4.0-alpha.1`（peerDependency；0.2.2-rc.2 新增 credentials/deadline/status 等模块与 `closeTimeoutMs` 等配置字段，见下） |
+| `@deepseek-ai/dsh-settings` | `^0.4.0-alpha.1`（peerDependency；表单投影只改了 Fiber 身份，`describe` / `mutate` 形状不变） |
+| `@deepseek-ai/cordis` | `~4.2.2-alpha.3` |
 
-### 为什么只声明 0.3.0-rc.2
+### 为什么只声明 0.4.0-alpha.1
 
 本包声明**只支持一个运行时**，理由是这个运行时是唯一被实测过的版本，而 semver 的 prerelease
 规则让「同时声明几个元组」必须写成 `a || b` 而不是一条 caret——多声明的每一版都得自己跑一遍核对。
@@ -307,7 +307,7 @@ mcp:
   伪造官方条目在册的端到端回归见 `test/e2e.test.js`。
 
 - 安装期闸门在 `dsh-app-boot`（`evaluatePluginCompatibility`）。**0.2.1-rc.2 起判定顺序变了**，
-  **0.2.2-rc.2 起这个函数逐字节未变**（rc.5、0.2.3-alpha.2 实测仍相同）：它**先看 `engines.dsh`——有它就只用它、peer 全部忽略**；
+  **0.2.2-rc.2 起这个函数逐字节未变**（rc.5、0.2.3-alpha.2、0.3.0-rc.2 到 0.4.0-alpha.1 实测仍相同）：它**先看 `engines.dsh`——有它就只用它、peer 全部忽略**；
   只有 manifest 里没有 `engines.dsh` 时才回退去逐个检查 `@deepseek-ai/dsh` / `@deepseek-ai/dsh-*`
   的 peer 范围。不满足就拒绝安装（`Plugin … is incompatible with dsh …`，并给出 `allow-version`
   逃生口）。本包声明了 `engines.dsh`，所以决定装不装得上的是它那一条 caret（同一函数也在启动时
@@ -315,7 +315,7 @@ mcp:
   判定本身**比严格 semver 宽**：`satisfies('0.2.2-rc.2', '^0.2.1-rc.2', { includePrerelease: true })
   === true`（旧范围也认新运行时），而 npm 解析用的严格 semver 是 `false`。所以「只支持一版」是
   **我们**把范围收窄成恰好一条的结果，不是闸门替我们挡住的；反方向是硬的：
-  `satisfies('0.2.3-alpha.2', '^0.3.0-rc.2', { includePrerelease: true }) === false`。
+  `satisfies('0.3.0-rc.2', '^0.4.0-alpha.1', { includePrerelease: true }) === false`。
   范围写错了（如把 cordis 留在 `^4.0.4`）也是**装都装不上**。
 - 宿主的根 Include 会把裸包名（非 `.`/`cordis:` 开头）用**宿主自己的安装位置**解析
   （`dsh-app-boot` 的 `HostResolvedRootInclude`），所以插件运行时拿到的始终是宿主的
@@ -325,19 +325,33 @@ mcp:
 核对方式（可复现）：用隔离的 `DSH_HOME` 把本包（`file:` 规格，即工作区源码）装进目标版本的
 web profile，7 个包全部安装成功、`--dump-config` 里 7 行齐备、真启动到
 `dsh web: http://127.0.0.1:<port>/` 且无插件装载报错；本包的 `devDependencies` 钉在最新受支持版
-（`0.3.0-rc.2`），所以 `npm test` 跑的就是它（含全部单测与 E2E，本轮 299 项：297 通过 + 2 条 POSIX-only 跳过）。
+（`0.4.0-alpha.1`），所以 `npm test` 跑的就是它（含全部单测与 E2E，本轮 299 项：297 通过 + 2 条 POSIX-only 跳过）。
 这套流程在 `0.2.0-rc.1` / `0.2.0-rc.2` / `0.2.1-alpha.1` / `0.2.1-alpha.2` / `0.2.1-rc.2` /
-`0.2.2-rc.2` / `0.2.2-rc.3` / `0.2.2-rc.5` / `0.2.3-alpha.2` 上各跑过一次，并配了**闸门阳性对照**——rc.2 起闸门只看 `engines.dsh`，所以对照
+`0.2.2-rc.2` / `0.2.2-rc.3` / `0.2.2-rc.5` / `0.2.3-alpha.2` / `0.3.0-rc.2` / `0.4.0-alpha.1` 上各跑过一次，并配了**闸门阳性对照**——rc.2 起闸门只看 `engines.dsh`，所以对照
 也改成打坏 `engines.dsh`：`^0.2.2-alpha.3`（过新）、`^0.1.7-rc.2`（跨元组）、空串三者直接调
 `evaluatePluginCompatibility` 都被拒，把坏副本装进隔离 profile 启动时也确实输出
 `skipping profile bundle … is incompatible with dsh 0.2.2-rc.2`（rc.5 与 alpha.2 轮同样打了坏副本，输出分别点名 `0.2.2-rc.5` / `0.2.3-alpha.2`）——否则无法区分「闸门放行」
 与「闸门没跑」。
 
-### 历史修复记录（当前版本 1.0.21）
+### 历史修复记录（当前版本 1.0.22）
 
-本包版本已到 **1.0.21**；下面几张表是**历史**版本的修复记录，保留下来是因为它们记录了「代码为什么长这样」（表内的版本与 peer 范围是**当时**的，不是当前声明）。表里引用的 `0.1.5` / `0.1.6-alpha.x` 都是 **DSH 侧**（或 mcp-client 侧）的版本号，不是本包的版本。
+本包版本已到 **1.0.22**；下面几张表是**历史**版本的修复记录，保留下来是因为它们记录了「代码为什么长这样」（表内的版本与 peer 范围是**当时**的，不是当前声明）。表里引用的 `0.1.5` / `0.1.6-alpha.x` 都是 **DSH 侧**（或 mcp-client 侧）的版本号，不是本包的版本。
 
-#### 1.0.21（当前）：核对并支持 DSH `0.3.0-rc.2`，并优化设置页表单易用性
+#### 1.0.22（当前）：核对并支持 DSH `0.4.0-alpha.1`
+
+0.4.0-alpha.1 把基础包推进到新的 prerelease（cordis `4.2.2-alpha.3`、schemastery `3.20.2-alpha.3`、
+cosmokit `1.10.2-alpha.3`，实际解析到 alpha.4）。对上游 `dsh-mcp-client` 的源码改动只有注释，
+`dsh-settings` 源码逐字节未变，安装期闸门 `evaluatePluginCompatibility` 及 helper 亦逐字节未变。
+本包用到的上游 API（`apply` / `Config` / `ctx.tools.register` / `settings.describe`·`replace` /
+`connection.fetch.register` / `webServer.register` / 客户端原语与 `settings.section` slot）均仍在，
+业务代码无需改动；只把 `engines.dsh` 与 peer 范围从 `^0.3.0-rc.2` 推到 `^0.4.0-alpha.1`，
+cordis 与 schemastery 范围照抄宿主声明。7 个插件本轮共改 3 处代码（都不在本包）：
+hooks-ordering 默认 waterfall 钩子 `agent/request-error` → `agent/request-finish`、其客户端 `inject`
+的关联服务键 `remote.settings` → `remote:settings`、memery 宿主改从
+`workspaceRegistry.environments.mainDirectory(defaultEnvironmentId)` 取工作区目录（workspace 存储域 v3）。
+测试 299 项：297 通过 + 2 条 POSIX-only 跳过。
+
+#### 1.0.21（历史）：核对并支持 DSH `0.3.0-rc.2`，并优化设置页表单易用性
 
 0.3.0-rc.2 把基础包全部转正（cordis `4.2.0`、schemastery `3.20.0`、cosmokit `1.10.0`、
 cordis-plugin-loader/include/group `1.2.0`），客户端运行时升到 React 19，`dsh-client-ui-primitives`
