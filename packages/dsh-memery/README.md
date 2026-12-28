@@ -131,7 +131,7 @@ dsh plugin --profile web add @zfdx123/dsh-memery
    memory_* 工具 / 设置页路由 ────┘
 ```
 
-集成点（均按 DSH `^0.4.0-alpha.1` 的运行时契约核实并实测；更早的 0.1.5-rc.1 / 0.2.0-rc.* / 0.2.1-alpha.* / 0.2.1-rc.* / 0.3.0-rc.2 是历史基线）：
+集成点（均按 DSH `^0.4.0-rc.1` 的运行时契约核实并实测；更早的 0.1.5-rc.1 / 0.2.0-rc.* / 0.2.1-alpha.* / 0.2.1-rc.* / 0.3.0-rc.2 / 0.4.0-alpha.1 是历史基线）：
 
 - `ctx.tools.register(ToolDefinition)` —— 六个 `memory_*` 工具；
 - `ctx.on('agent/pre-step', …)` —— waterfall，把快照/命中拼进 `decision.messages`、插到真实用户消息之前；
@@ -156,10 +156,10 @@ dsh plugin --profile web add @zfdx123/dsh-memery
 
 ## 前置要求
 
-- **DSH `^0.4.0-alpha.1`**（`package.json` 的 `engines.dsh`；peer 范围相同）；
+- **DSH `^0.4.0-rc.1`**（`package.json` 的 `engines.dsh`；peer 范围相同）；
 - **Node `^24.22.3 || >=26.13.1`**（照抄 DSH 0.2.3 的 `engines.node`；本包自身对 `node:sqlite` 的免标志下限是 22.13，已被宿主要求覆盖）；
 - 装成 **profile bundle**（`dsh.bundle.patch` → `cordis.patch.yml`），并在 `dsh.client.platform: web` 的前端下使用——设置页只在 web 前端出现；
-- peer：`@deepseek-ai/cordis ~4.2.2-alpha.3`、`@deepseek-ai/dsh-llm ^0.4.0-alpha.1`、`@deepseek-ai/dsh-tools ^0.4.0-alpha.1`（最后一个声明为 optional peer）；
+- peer：`@deepseek-ai/cordis ~4.3.0`、`@deepseek-ai/dsh-llm ^0.4.0-rc.1`、`@deepseek-ai/dsh-tools ^0.4.0-rc.1`（最后一个声明为 optional peer）；
 - 不需要任何外部服务、端口、网络或 API key。
 
 ## 已知限制

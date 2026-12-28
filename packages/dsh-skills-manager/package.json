@@ -1,6 +1,6 @@
 {
   "name": "@zfdx123/dsh-skills-manager",
-  "version": "1.0.22",
+  "version": "1.0.23",
   "description": "DSH 技能管理器：诊断、新建、编辑、开关、搬运磁盘上的技能（SKILL.md），补上官方 provider 静默跳过坏文件的那半边，并给模型一个 skill_manager 工具",
   "license": "MIT",
   "homepage": "https://github.com/zfdx123/dsh-atelier/tree/main/packages/dsh-skills-manager#readme",
@@ -29,12 +29,12 @@
   ],
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "^0.4.0-alpha.1"
+    "dsh": "^0.4.0-rc.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.2.2-alpha.3",
-    "@deepseek-ai/dsh-settings": "^0.4.0-alpha.1",
-    "@deepseek-ai/dsh-tools": "^0.4.0-alpha.1"
+    "@deepseek-ai/cordis": "~4.3.0",
+    "@deepseek-ai/dsh-settings": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-tools": "^0.4.0-rc.1"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-settings": {
@@ -45,12 +45,12 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "~3.20.2-alpha.3"
+    "@deepseek-ai/schemastery": "~3.21.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.2.2-alpha.3",
-    "@deepseek-ai/cosmokit": "~1.10.2-alpha.3",
-    "@deepseek-ai/dsh-tools": "^0.4.0-alpha.1"
+    "@deepseek-ai/cordis": "~4.3.0",
+    "@deepseek-ai/cosmokit": "~1.11.0",
+    "@deepseek-ai/dsh-tools": "^0.4.0-rc.1"
   },
   "scripts": {
     "test": "node --test"

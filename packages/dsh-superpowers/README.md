@@ -59,9 +59,9 @@ dsh --profile web --dump-config
 
 ## 前置要求
 
-- DeepSeek Harness `^0.4.0-alpha.1`（`engines.dsh`）
+- DeepSeek Harness `^0.4.0-rc.1`（`engines.dsh`）
 - Node `^24.22.3 || >=26.13.1`（照抄 DSH 0.2.3 的 `engines.node`）
-- peer `@deepseek-ai/cordis ~4.2.2-alpha.3`，以及可选的 peer `@deepseek-ai/dsh-skill`、`@deepseek-ai/dsh-system-prompt`（均为 `^0.4.0-alpha.1`）
+- peer `@deepseek-ai/cordis ~4.3.0`，以及可选的 peer `@deepseek-ai/dsh-skill`、`@deepseek-ai/dsh-system-prompt`（均为 `^0.4.0-rc.1`）
 - 一个运行时依赖 `@deepseek-ai/schemastery`（提供配置 schema）：从 registry 安装会自动带上；用 `link:` 安装需要先在检出目录执行 `npm install`，否则插件加载失败
 
 ## 已知限制

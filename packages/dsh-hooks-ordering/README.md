@@ -204,9 +204,9 @@ ctx.plugin(HookOrdering, { log: './hooks-ordering-dag.json' })
 
 ## 前置要求
 
-- DeepSeek Harness `^0.4.0-alpha.1`（`engines.dsh`）
+- DeepSeek Harness `^0.4.0-rc.1`（`engines.dsh`）
 - Node `^24.22.3 || >=26.13.1`（照抄 DSH 0.2.3 的 `engines.node`）
-- peer `@deepseek-ai/cordis ~4.2.2-alpha.3`；dsh 层另外声明可选的 peer `@deepseek-ai/dsh-settings ^0.4.0-alpha.1`
+- peer `@deepseek-ai/cordis ~4.3.0`；dsh 层另外声明可选的 peer `@deepseek-ai/dsh-settings ^0.4.0-rc.1`
 - 设置页需要 web profile（`dsh.client.platform = web`）与外壳的客户端组件表；拿不到原生组件时表单逐处降级，但页面本身仍需客户端那一半
 
 ## 已知限制
